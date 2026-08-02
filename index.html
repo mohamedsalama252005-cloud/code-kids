@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeKids - تعلم البرمجة والذكاء الاصطناعي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Tajawal:wght@300;400;500;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  :root {
+    --blue: #2563EB;
+    --blue-light: #60A5FA;
+    --blue-soft: #DBEAFE;
+    --orange: #F97316;
+    --orange-light: #FDBA74;
+    --dark: #1F2933;
+    --gray: #6B7280;
+    --gray-light: #F3F4F6;
+    --white: #FFFFFF;
+    --shadow: 0 10px 30px rgba(0,0,0,0.07);
+    --shadow-lg: 0 20px 60px rgba(0,0,0,0.12);
+    --radius: 16px;
+    --radius-sm: 12px;
+    --transition: 0.3s ease;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Cairo', 'Tajawal', sans-serif;
+    color: var(--dark);
+    background: var(--white);
+    overflow-x: hidden;
+    direction: rtl;
+  }
+
+  .page { display: none; animation: fadeInPage 0.4s ease; }
+  .page.active { display: block; }
+
+  @keyframes fadeInPage {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== NAVBAR ===== */
+  .navbar {
+    position: fixed; top: 0; width: 100%; z-index: 1000;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(12px);
+    padding: 0 5%;
+    height: 70px;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: box-shadow var(--transition);
+    border-bottom: 1px solid rgba(37,99,235,0.08);
+  }
+  .navbar.scrolled { box-shadow: 0 4px 24px rgba(0,0,0,0.08); }
+
+  .nav-logo {
+    font-size: 1.6rem; font-weight: 900; cursor: pointer;
+    display: flex; align-items: center; gap: 8px;
+    background: linear-gradient(135deg, var(--blue), var(--orange));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .nav-logo .logo-icon {
+    width: 38px; height: 38px; background: linear-gradient(135deg, var(--blue), var(--blue-light));
+    border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 1rem; -webkit-text-fill-color: white;
+  }
+
+  .nav-links { display: flex; gap: 8px; list-style: none; }
+  .nav-links a {
+    text-decoration: none; color: var(--dark); font-weight: 600; font-size: 0.95rem;
+    padding: 8px 16px; border-radius: 8px;
+    transition: all var(--transition); position: relative;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: 4px; right: 16px; left: 16px;
+    height: 2px; background: var(--blue); border-radius: 2px;
+    transform: scaleX(0); transition: transform var(--transition);
+  }
+  .nav-links a:hover { color: var(--blue); background: var(--blue-soft); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+
+  .nav-actions { display: flex; gap: 12px; align-items: center; }
+
+  .btn-ghost {
+    padding: 9px 20px; border: 2px solid var(--blue); border-radius: 10px;
+    color: var(--blue); font-weight: 700; font-family: 'Cairo', sans-serif;
+    cursor: pointer; background: transparent; font-size: 0.9rem;
+    transition: all var(--transition);
+  }
+  .btn-ghost:hover { background: var(--blue); color: white; transform: scale(1.02); }
+
+  .btn-primary {
+    padding: 10px 22px; background: linear-gradient(135deg, var(--blue), var(--blue-light));
+    border: none; border-radius: 10px; color: white; font-weight: 700;
+    font-family: 'Cairo', sans-serif; cursor: pointer; font-size: 0.9rem;
+    transition: all var(--transition); box-shadow: 0 4px 15px rgba(37,99,235,0.3);
+  }
+  .btn-primary:hover { transform: scale(1.02); box-shadow: 0 6px 20px rgba(37,99,235,0.4); }
+
+  .btn-orange {
+    padding: 14px 32px; background: linear-gradient(135deg, var(--orange), var(--orange-light));
+    border: none; border-radius: var(--radius-sm); color: white; font-weight: 800;
+    font-family: 'Cairo', sans-serif; cursor: pointer; font-size: 1rem;
+    transition: all var(--transition); box-shadow: 0 4px 15px rgba(249,115,22,0.35);
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-orange:hover { transform: scale(1.02); box-shadow: 0 8px 25px rgba(249,115,22,0.45); }
+
+  .btn-outline-white {
+    padding: 13px 30px; background: transparent; border: 2px solid white;
+    border-radius: var(--radius-sm); color: white; font-weight: 700;
+    font-family: 'Cairo', sans-serif; cursor: pointer; font-size: 1rem;
+    transition: all var(--transition); display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-outline-white:hover { background: white; color: var(--blue); transform: scale(1.02); }
+
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; }
+  .hamburger span { width: 24px; height: 2.5px; background: var(--dark); border-radius: 2px; transition: all var(--transition); }
+
+  /* ===== HERO ===== */
+  .hero {
+    min-height: 100vh; padding: 100px 5% 80px;
+    display: flex; align-items: center;
+    background: linear-gradient(145deg, #f0f6ff 0%, #fef8f3 60%, #f0f9ff 100%);
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; top: -100px; left: -100px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(37,99,235,0.08), transparent 70%);
+    border-radius: 50%;
+  }
+  .hero::after {
+    content: ''; position: absolute; bottom: -100px; right: 10%;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(249,115,22,0.07), transparent 70%);
+    border-radius: 50%;
+  }
+
+  .hero-content { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; max-width: 1280px; margin: 0 auto; width: 100%; }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--blue-soft); border: 1px solid rgba(37,99,235,0.2);
+    padding: 8px 18px; border-radius: 50px; margin-bottom: 24px;
+    font-size: 0.85rem; font-weight: 700; color: var(--blue);
+  }
+  .hero-badge .dot { width: 8px; height: 8px; background: var(--orange); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1);opacity:1;} 50%{transform:scale(1.3);opacity:0.7;} }
+
+  .hero h1 {
+    font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 900; line-height: 1.25;
+    color: var(--dark); margin-bottom: 20px;
+  }
+  .hero h1 .highlight {
+    background: linear-gradient(135deg, var(--blue), var(--orange));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+
+  .hero-desc { font-size: 1.15rem; color: var(--gray); line-height: 1.8; margin-bottom: 36px; max-width: 480px; font-weight: 500; }
+
+  .hero-buttons { display: flex; gap: 16px; flex-wrap: wrap; }
+
+  .hero-stats { display: flex; gap: 32px; margin-top: 40px; padding-top: 32px; border-top: 1px solid rgba(0,0,0,0.08); }
+  .hero-stat-item .num { font-size: 1.6rem; font-weight: 900; color: var(--blue); }
+  .hero-stat-item .lbl { font-size: 0.82rem; color: var(--gray); font-weight: 600; }
+
+  .hero-visual { position: relative; display: flex; justify-content: center; align-items: center; }
+
+  .hero-card-float {
+    background: white; border-radius: var(--radius); padding: 20px 24px;
+    box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 14px;
+    position: absolute; z-index: 10; animation: float 4s ease-in-out infinite;
+  }
+  .hero-card-float.card-1 { top: 5%; right: -10px; animation-delay: 0s; }
+  .hero-card-float.card-2 { bottom: 10%; left: -20px; animation-delay: 1.5s; }
+  .hero-card-float.card-3 { top: 50%; right: -30px; animation-delay: 0.8s; }
+  @keyframes float { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-10px);} }
+
+  .float-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+  .float-icon.blue { background: var(--blue-soft); }
+  .float-icon.orange { background: #FFF7ED; }
+  .float-icon.green { background: #F0FDF4; }
+  .float-text .t1 { font-weight: 700; font-size: 0.9rem; color: var(--dark); }
+  .float-text .t2 { font-size: 0.75rem; color: var(--gray); font-weight: 500; }
+
+  .hero-illustration {
+    width: 100%; max-width: 440px; height: 420px;
+    background: linear-gradient(145deg, var(--blue-soft), #fef3e2);
+    border-radius: 24px; display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+
+  .illus-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; padding: 30px; }
+  .illus-cell {
+    aspect-ratio: 1; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center; font-size: 1.8rem;
+    transition: transform 0.4s ease;
+  }
+  .illus-cell:hover { transform: scale(1.1) rotate(5deg); }
+  .illus-cell.blue { background: linear-gradient(135deg, var(--blue), var(--blue-light)); color: white; }
+  .illus-cell.orange { background: linear-gradient(135deg, var(--orange), var(--orange-light)); color: white; }
+  .illus-cell.soft { background: white; color: var(--blue); box-shadow: var(--shadow); }
+  .illus-cell.dark { background: var(--dark); color: var(--orange-light); }
+  .illus-cell.light { background: var(--blue-soft); color: var(--blue); }
+  .illus-cell.green-cell { background: linear-gradient(135deg, #10B981, #6EE7B7); color: white; }
+  .illus-cell.yellow { background: linear-gradient(135deg, #F59E0B, #FCD34D); color: white; }
+  .illus-cell.pink { background: linear-gradient(135deg, #EC4899, #F9A8D4); color: white; }
+  .illus-cell.purple { background: linear-gradient(135deg, #8B5CF6, #C4B5FD); color: white; }
+
+  /* ===== SECTIONS ===== */
+  section { padding: 80px 5%; }
+  .section-header { text-align: center; margin-bottom: 60px; }
+  .section-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--blue-soft); color: var(--blue);
+    padding: 6px 16px; border-radius: 50px; font-size: 0.82rem; font-weight: 700;
+    margin-bottom: 16px; border: 1px solid rgba(37,99,235,0.15);
+  }
+  .section-title {
+    font-size: clamp(1.7rem, 3vw, 2.4rem); font-weight: 900; color: var(--dark);
+    line-height: 1.3; margin-bottom: 14px;
+  }
+  .section-title .accent { color: var(--blue); }
+  .section-desc { font-size: 1.05rem; color: var(--gray); max-width: 560px; margin: 0 auto; line-height: 1.8; font-weight: 500; }
+
+  /* ===== VIDEO SECTION ===== */
+  .video-section { background: var(--gray-light); }
+  .video-wrapper {
+    max-width: 900px; margin: 0 auto; position: relative;
+    border-radius: 24px; overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.15);
+  }
+  .video-thumb {
+    width: 100%; aspect-ratio: 16/9;
+    background: linear-gradient(145deg, var(--dark), #2d3748);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; cursor: pointer;
+  }
+  .video-thumb::before {
+    content: ''; position: absolute; inset: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90" opacity="0.03">{"}</text></svg>') center/cover;
+  }
+  .play-btn {
+    width: 80px; height: 80px; background: white; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.8rem; color: var(--blue); cursor: pointer;
+    transition: all var(--transition); box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    position: relative; z-index: 2;
+  }
+  .play-btn:hover { transform: scale(1.1); box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
+  .play-btn .ring {
+    position: absolute; width: 100px; height: 100px; border: 2px solid rgba(255,255,255,0.4);
+    border-radius: 50%; animation: ringPulse 2s ease-out infinite;
+  }
+  @keyframes ringPulse { 0%{transform:scale(1);opacity:1;} 100%{transform:scale(1.6);opacity:0;} }
+  .video-label {
+    position: absolute; bottom: 20px; left: 20px; right: 20px;
+    background: rgba(255,255,255,0.1); backdrop-filter: blur(10px);
+    border-radius: 12px; padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .video-label .vl-text { color: white; font-weight: 700; font-size: 1rem; }
+  .video-label .vl-dur { color: rgba(255,255,255,0.7); font-size: 0.85rem; }
+
+  /* ===== FEATURES ===== */
+  .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap: 24px; max-width: 1280px; margin: 0 auto; }
+  .feature-card {
+    background: white; border-radius: var(--radius); padding: 32px 28px;
+    box-shadow: var(--shadow); border: 1px solid rgba(0,0,0,0.05);
+    transition: all var(--transition); cursor: default; position: relative; overflow: hidden;
+  }
+  .feature-card::before {
+    content: ''; position: absolute; top: 0; right: 0; width: 80px; height: 80px;
+    border-radius: 0 var(--radius) 0 80px;
+    background: var(--feature-color, var(--blue-soft));
+    transition: all var(--transition);
+  }
+  .feature-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-lg); }
+  .feature-card:hover::before { width: 120px; height: 120px; }
+  .feature-icon {
+    width: 60px; height: 60px; border-radius: 14px;
+    background: var(--feature-color, var(--blue-soft));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; margin-bottom: 20px;
+  }
+  .feature-card h3 { font-size: 1.15rem; font-weight: 800; color: var(--dark); margin-bottom: 10px; }
+  .feature-card p { font-size: 0.92rem; color: var(--gray); line-height: 1.7; font-weight: 500; }
+
+  /* ===== LEARNING PATHS ===== */
+  .paths-section { background: linear-gradient(180deg, #f8faff 0%, white 100%); }
+  .paths-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px,1fr)); gap: 28px; max-width: 1280px; margin: 0 auto; }
+  .path-card {
+    background: white; border-radius: var(--radius); overflow: hidden;
+    box-shadow: var(--shadow); border: 1px solid rgba(0,0,0,0.05);
+    transition: all var(--transition);
+  }
+  .path-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-lg); }
+  .path-thumb {
+    height: 180px; display: flex; align-items: center; justify-content: center;
+    font-size: 4rem; position: relative; overflow: hidden;
+  }
+  .path-thumb.beginner { background: linear-gradient(135deg, #DBEAFE, #EFF6FF); }
+  .path-thumb.intermediate { background: linear-gradient(135deg, #FEF3C7, #FFFBEB); }
+  .path-thumb.advanced { background: linear-gradient(135deg, #FCE7F3, #FDF2F8); }
+  .path-badge {
+    position: absolute; top: 14px; right: 14px;
+    padding: 5px 14px; border-radius: 50px; font-size: 0.78rem; font-weight: 800;
+  }
+  .path-badge.b1 { background: var(--blue); color: white; }
+  .path-badge.b2 { background: var(--orange); color: white; }
+  .path-badge.b3 { background: #8B5CF6; color: white; }
+  .path-body { padding: 24px; }
+  .path-body h3 { font-size: 1.2rem; font-weight: 800; color: var(--dark); margin-bottom: 8px; }
+  .path-body p { font-size: 0.9rem; color: var(--gray); line-height: 1.7; margin-bottom: 20px; font-weight: 500; }
+  .path-meta { display: flex; gap: 16px; margin-bottom: 20px; }
+  .path-meta span { font-size: 0.82rem; color: var(--gray); display: flex; align-items: center; gap: 5px; font-weight: 600; }
+  .path-meta span i { color: var(--blue); }
+  .btn-path {
+    width: 100%; padding: 12px; border: 2px solid var(--blue); border-radius: var(--radius-sm);
+    background: transparent; color: var(--blue); font-weight: 800; font-size: 0.95rem;
+    font-family: 'Cairo', sans-serif; cursor: pointer; transition: all var(--transition);
+  }
+  .btn-path:hover { background: var(--blue); color: white; }
+
+  /* ===== CHARACTERS ===== */
+  .chars-section { background: var(--gray-light); }
+  .chars-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap: 28px; max-width: 1100px; margin: 0 auto; }
+  .char-card {
+    background: white; border-radius: var(--radius); padding: 36px 28px; text-align: center;
+    box-shadow: var(--shadow); border: 1px solid rgba(0,0,0,0.05);
+    transition: all var(--transition); position: relative; overflow: hidden;
+  }
+  .char-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-lg); }
+  .char-avatar {
+    width: 100px; height: 100px; border-radius: 50%; margin: 0 auto 20px;
+    display: flex; align-items: center; justify-content: center; font-size: 3rem;
+    position: relative;
+  }
+  .char-avatar.lin { background: linear-gradient(135deg, #DBEAFE, #60A5FA); }
+  .char-avatar.salim { background: linear-gradient(135deg, #FEF3C7, #FDBA74); }
+  .char-avatar.robot { background: linear-gradient(135deg, #F3F4F6, #D1D5DB); }
+  .char-name { font-size: 1.4rem; font-weight: 900; color: var(--dark); margin-bottom: 6px; }
+  .char-role { font-size: 0.85rem; color: var(--blue); font-weight: 700; margin-bottom: 14px; }
+  .char-desc { font-size: 0.9rem; color: var(--gray); line-height: 1.7; font-weight: 500; }
+
+  /* ===== STATS ===== */
+  .stats-section {
+    background: linear-gradient(135deg, var(--blue), #1d4ed8);
+    color: white;
+  }
+  .stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 24px; max-width: 1100px; margin: 0 auto; }
+  .stat-card { text-align: center; padding: 32px 20px; }
+  .stat-num {
+    font-size: clamp(2.2rem, 4vw, 3.2rem); font-weight: 900; line-height: 1;
+    margin-bottom: 8px;
+    background: linear-gradient(to bottom, white, rgba(255,255,255,0.8));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .stat-label { font-size: 0.95rem; font-weight: 600; color: rgba(255,255,255,0.75); }
+  .stat-icon { font-size: 2rem; margin-bottom: 16px; opacity: 0.9; }
+
+  /* ===== CTA ===== */
+  .cta-section {
+    background: linear-gradient(145deg, var(--dark), #2d3748);
+    text-align: center; position: relative; overflow: hidden;
+  }
+  .cta-section::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 30% 50%, rgba(37,99,235,0.2), transparent 60%),
+                radial-gradient(ellipse at 70% 50%, rgba(249,115,22,0.15), transparent 60%);
+  }
+  .cta-content { position: relative; z-index: 2; max-width: 700px; margin: 0 auto; }
+  .cta-content h2 { font-size: clamp(1.8rem,3.5vw,2.8rem); font-weight: 900; color: white; margin-bottom: 18px; line-height: 1.3; }
+  .cta-content p { font-size: 1.05rem; color: rgba(255,255,255,0.7); margin-bottom: 36px; line-height: 1.8; font-weight: 500; }
+  .cta-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--dark); color: rgba(255,255,255,0.8);
+    padding: 60px 5% 30px;
+  }
+  .footer-grid { display: grid; grid-template-columns: 2fr repeat(3,1fr); gap: 48px; margin-bottom: 48px; }
+  .footer-logo { font-size: 1.5rem; font-weight: 900; color: white; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .footer-logo .fl-icon { width: 36px; height: 36px; background: linear-gradient(135deg, var(--blue), var(--blue-light)); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+  .footer-desc { font-size: 0.9rem; line-height: 1.8; color: rgba(255,255,255,0.55); margin-bottom: 24px; font-weight: 500; }
+  .social-icons { display: flex; gap: 10px; }
+  .social-icon {
+    width: 38px; height: 38px; border-radius: 8px; background: rgba(255,255,255,0.08);
+    display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.6);
+    text-decoration: none; transition: all var(--transition); font-size: 0.95rem;
+  }
+  .social-icon:hover { background: var(--blue); color: white; transform: translateY(-3px); }
+  .footer-col h4 { font-size: 1rem; font-weight: 800; color: white; margin-bottom: 18px; }
+  .footer-links { list-style: none; }
+  .footer-links li { margin-bottom: 10px; }
+  .footer-links a { text-decoration: none; color: rgba(255,255,255,0.55); font-size: 0.88rem; font-weight: 500; transition: color var(--transition); }
+  .footer-links a:hover { color: var(--blue-light); }
+  .footer-bottom { border-top: 1px solid rgba(255,255,255,0.08); padding-top: 24px; display: flex; justify-content: space-between; align-items: center; }
+  .footer-bottom p { font-size: 0.85rem; color: rgba(255,255,255,0.4); font-weight: 500; }
+
+  /* ===== AUTH PAGES ===== */
+  .auth-page {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(145deg, #f0f6ff 0%, #fef8f3 100%);
+    padding: 100px 20px 40px;
+  }
+  .auth-card {
+    background: white; border-radius: 24px; padding: 48px 40px;
+    box-shadow: var(--shadow-lg); width: 100%; max-width: 480px;
+  }
+  .auth-header { text-align: center; margin-bottom: 36px; }
+  .auth-header .auth-logo { font-size: 2rem; font-weight: 900; margin-bottom: 8px; background: linear-gradient(135deg, var(--blue), var(--orange)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .auth-header h2 { font-size: 1.6rem; font-weight: 800; color: var(--dark); margin-bottom: 8px; }
+  .auth-header p { font-size: 0.92rem; color: var(--gray); font-weight: 500; }
+
+  .form-group { margin-bottom: 20px; }
+  .form-group label { display: block; font-size: 0.88rem; font-weight: 700; color: var(--dark); margin-bottom: 8px; }
+  .form-control {
+    width: 100%; padding: 13px 16px; border: 2px solid #E5E7EB; border-radius: 10px;
+    font-family: 'Cairo', sans-serif; font-size: 0.95rem; color: var(--dark);
+    transition: all var(--transition); outline: none; background: var(--gray-light);
+  }
+  .form-control:focus { border-color: var(--blue); background: white; box-shadow: 0 0 0 4px rgba(37,99,235,0.08); }
+  .form-control::placeholder { color: #9CA3AF; }
+
+  .btn-full {
+    width: 100%; padding: 14px; background: linear-gradient(135deg, var(--blue), var(--blue-light));
+    border: none; border-radius: 10px; color: white; font-weight: 800; font-size: 1rem;
+    font-family: 'Cairo', sans-serif; cursor: pointer; transition: all var(--transition);
+    margin-top: 8px;
+  }
+  .btn-full:hover { transform: scale(1.01); box-shadow: 0 6px 20px rgba(37,99,235,0.35); }
+
+  .auth-footer { text-align: center; margin-top: 24px; font-size: 0.9rem; color: var(--gray); font-weight: 500; }
+  .auth-footer a { color: var(--blue); font-weight: 700; text-decoration: none; cursor: pointer; }
+  .auth-footer a:hover { text-decoration: underline; }
+  .form-divider { text-align: center; position: relative; margin: 20px 0; color: var(--gray); font-size: 0.85rem; font-weight: 600; }
+  .form-divider::before, .form-divider::after { content: ''; position: absolute; top: 50%; width: 40%; height: 1px; background: #E5E7EB; }
+  .form-divider::before { right: 0; }
+  .form-divider::after { left: 0; }
+
+  /* ===== DASHBOARD ===== */
+  .dashboard-layout { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; padding-top: 70px; }
+  .sidebar {
+    background: white; border-left: 1px solid rgba(0,0,0,0.07);
+    padding: 28px 0; position: sticky; top: 70px; height: calc(100vh - 70px);
+    overflow-y: auto;
+  }
+  .sidebar-user { padding: 0 20px 24px; border-bottom: 1px solid rgba(0,0,0,0.07); margin-bottom: 16px; }
+  .sidebar-avatar { width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, var(--blue), var(--blue-light)); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: white; margin-bottom: 10px; }
+  .sidebar-name { font-weight: 800; color: var(--dark); font-size: 1rem; }
+  .sidebar-level { font-size: 0.8rem; color: var(--gray); font-weight: 600; }
+  .sidebar-nav { list-style: none; }
+  .sidebar-nav li a {
+    display: flex; align-items: center; gap: 12px; padding: 12px 20px;
+    color: var(--gray); font-weight: 600; font-size: 0.92rem; text-decoration: none;
+    transition: all var(--transition); cursor: pointer; border-right: 3px solid transparent;
+  }
+  .sidebar-nav li a:hover, .sidebar-nav li a.active { background: var(--blue-soft); color: var(--blue); border-right-color: var(--blue); }
+  .sidebar-nav li a i { width: 20px; text-align: center; }
+
+  .dashboard-main { padding: 36px; background: var(--gray-light); }
+  .dash-welcome { margin-bottom: 32px; }
+  .dash-welcome h2 { font-size: 1.7rem; font-weight: 900; color: var(--dark); margin-bottom: 6px; }
+  .dash-welcome p { color: var(--gray); font-size: 0.95rem; font-weight: 500; }
+
+  .dash-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 20px; margin-bottom: 32px; }
+  .dash-stat {
+    background: white; border-radius: var(--radius-sm); padding: 22px 20px;
+    box-shadow: var(--shadow); display: flex; align-items: center; gap: 16px;
+  }
+  .dash-stat-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+  .dash-stat-icon.blue { background: var(--blue-soft); color: var(--blue); }
+  .dash-stat-icon.orange { background: #FFF7ED; color: var(--orange); }
+  .dash-stat-icon.green { background: #F0FDF4; color: #10B981; }
+  .dash-stat-icon.purple { background: #F5F3FF; color: #8B5CF6; }
+  .dash-stat-text .val { font-size: 1.6rem; font-weight: 900; color: var(--dark); line-height: 1; margin-bottom: 4px; }
+  .dash-stat-text .lbl { font-size: 0.8rem; color: var(--gray); font-weight: 600; }
+
+  .dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .dash-card { background: white; border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); }
+  .dash-card h3 { font-size: 1.05rem; font-weight: 800; color: var(--dark); margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; }
+  .dash-card h3 a { font-size: 0.82rem; color: var(--blue); font-weight: 700; text-decoration: none; cursor: pointer; }
+
+  .continue-item {
+    display: flex; gap: 14px; align-items: center; padding: 14px 0;
+    border-bottom: 1px solid var(--gray-light); cursor: pointer; transition: all var(--transition);
+  }
+  .continue-item:last-child { border-bottom: none; }
+  .continue-item:hover { opacity: 0.8; }
+  .continue-thumb { width: 56px; height: 56px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; }
+  .continue-info { flex: 1; }
+  .continue-info .ci-title { font-weight: 700; font-size: 0.92rem; color: var(--dark); margin-bottom: 4px; }
+  .continue-info .ci-sub { font-size: 0.78rem; color: var(--gray); font-weight: 600; }
+  .progress-bar { height: 6px; background: var(--gray-light); border-radius: 3px; margin-top: 8px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(to left, var(--blue), var(--blue-light)); border-radius: 3px; transition: width 1s ease; }
+
+  .achievement-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+  .achievement {
+    text-align: center; padding: 16px 10px; border-radius: var(--radius-sm);
+    background: var(--gray-light); transition: all var(--transition); cursor: default;
+  }
+  .achievement:hover { transform: translateY(-4px); background: var(--blue-soft); }
+  .achievement .badge { font-size: 1.8rem; margin-bottom: 6px; }
+  .achievement .a-name { font-size: 0.72rem; color: var(--gray); font-weight: 700; }
+
+  /* ===== COURSE PAGE ===== */
+  .course-page-layout { padding-top: 70px; }
+  .course-hero-banner {
+    background: linear-gradient(135deg, var(--blue), #1d4ed8);
+    padding: 60px 5%; color: white;
+  }
+  .course-hero-banner .breadcrumb { font-size: 0.85rem; color: rgba(255,255,255,0.6); margin-bottom: 16px; font-weight: 600; }
+  .course-hero-banner .breadcrumb a { color: rgba(255,255,255,0.7); text-decoration: none; cursor: pointer; }
+  .course-hero-banner .breadcrumb a:hover { color: white; }
+  .course-hero-banner h1 { font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 900; margin-bottom: 12px; line-height: 1.3; }
+  .course-hero-banner p { font-size: 1rem; color: rgba(255,255,255,0.8); font-weight: 500; max-width: 600px; }
+  .course-meta-bar { display: flex; gap: 24px; margin-top: 24px; flex-wrap: wrap; }
+  .course-meta-bar span { font-size: 0.88rem; color: rgba(255,255,255,0.75); display: flex; align-items: center; gap: 6px; font-weight: 600; }
+  .course-meta-bar span i { color: var(--orange-light); }
+
+  .course-content-layout { display: grid; grid-template-columns: 1fr 340px; gap: 32px; padding: 40px 5%; max-width: 1280px; margin: 0 auto; }
+  .lessons-list { }
+  .section-title-sm { font-size: 1.15rem; font-weight: 800; color: var(--dark); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+  .lesson-item {
+    display: flex; gap: 16px; align-items: center; padding: 16px 18px;
+    background: white; border-radius: var(--radius-sm); margin-bottom: 10px;
+    box-shadow: var(--shadow); cursor: pointer; transition: all var(--transition);
+    border: 2px solid transparent;
+  }
+  .lesson-item:hover, .lesson-item.active { border-color: var(--blue); background: var(--blue-soft); }
+  .lesson-num { width: 36px; height: 36px; border-radius: 50%; background: var(--gray-light); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; color: var(--gray); flex-shrink: 0; }
+  .lesson-item.done .lesson-num { background: #DCFCE7; color: #16A34A; }
+  .lesson-item.active .lesson-num { background: var(--blue); color: white; }
+  .lesson-info .l-title { font-weight: 700; font-size: 0.92rem; color: var(--dark); margin-bottom: 3px; }
+  .lesson-info .l-dur { font-size: 0.78rem; color: var(--gray); font-weight: 600; display: flex; align-items: center; gap: 4px; }
+  .lesson-status { margin-right: auto; font-size: 0.8rem; }
+  .lesson-status.done { color: #16A34A; }
+  .lesson-status.active { color: var(--blue); }
+
+  .course-sidebar-card { background: white; border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); }
+  .course-progress-ring { text-align: center; margin-bottom: 24px; }
+  .progress-circle { width: 100px; height: 100px; margin: 0 auto 12px; position: relative; }
+  .progress-circle svg { transform: rotate(-90deg); }
+  .progress-circle .bg { fill: none; stroke: var(--gray-light); stroke-width: 8; }
+  .progress-circle .fill { fill: none; stroke: var(--blue); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 251; stroke-dashoffset: 100; transition: stroke-dashoffset 1s ease; }
+  .progress-circle .label { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-size: 1.2rem; font-weight: 900; color: var(--blue); }
+  .enroll-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, var(--orange), var(--orange-light)); border: none; border-radius: 10px; color: white; font-weight: 800; font-size: 1rem; font-family: 'Cairo', sans-serif; cursor: pointer; transition: all var(--transition); margin-bottom: 12px; }
+  .enroll-btn:hover { transform: scale(1.02); }
+
+  /* ===== LESSON PAGE ===== */
+  .lesson-page { padding-top: 70px; }
+  .lesson-layout { display: grid; grid-template-columns: 1fr 320px; gap: 0; min-height: calc(100vh - 70px); }
+  .lesson-main { padding: 32px 36px; background: var(--gray-light); }
+  .lesson-video-wrap { border-radius: var(--radius); overflow: hidden; margin-bottom: 28px; box-shadow: var(--shadow-lg); }
+  .lesson-video { width: 100%; aspect-ratio: 16/9; background: linear-gradient(135deg, var(--dark), #374151); display: flex; align-items: center; justify-content: center; color: white; font-size: 1rem; font-weight: 600; gap: 12px; }
+  .lesson-content { background: white; border-radius: var(--radius); padding: 28px; box-shadow: var(--shadow); margin-bottom: 24px; }
+  .lesson-content h2 { font-size: 1.3rem; font-weight: 900; color: var(--dark); margin-bottom: 14px; }
+  .lesson-content p { font-size: 0.95rem; color: var(--gray); line-height: 1.9; font-weight: 500; margin-bottom: 14px; }
+  .lesson-nav-btns { display: flex; gap: 12px; justify-content: space-between; }
+  .btn-nav { padding: 12px 24px; border-radius: 10px; font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 0.95rem; cursor: pointer; transition: all var(--transition); display: flex; align-items: center; gap: 8px; }
+  .btn-nav.prev { background: white; border: 2px solid var(--blue); color: var(--blue); }
+  .btn-nav.prev:hover { background: var(--blue-soft); }
+  .btn-nav.next { background: linear-gradient(135deg, var(--blue), var(--blue-light)); border: none; color: white; box-shadow: 0 4px 15px rgba(37,99,235,0.3); }
+  .btn-nav.next:hover { transform: scale(1.02); }
+
+  .lesson-sidebar { background: white; border-left: 1px solid rgba(0,0,0,0.07); padding: 24px; overflow-y: auto; }
+  .lesson-sidebar h4 { font-size: 1rem; font-weight: 800; color: var(--dark); margin-bottom: 16px; }
+
+  /* ===== CONTACT PAGE ===== */
+  .contact-page { padding-top: 70px; }
+  .contact-hero { background: linear-gradient(135deg, var(--blue-soft), white); padding: 80px 5% 60px; text-align: center; }
+  .contact-content { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; max-width: 1100px; margin: 0 auto; padding: 60px 5%; align-items: start; }
+  .contact-form-card { background: white; border-radius: var(--radius); padding: 36px; box-shadow: var(--shadow); }
+  .contact-info-card { }
+  .info-item { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 28px; }
+  .info-icon { width: 48px; height: 48px; border-radius: 12px; background: var(--blue-soft); display: flex; align-items: center; justify-content: center; color: var(--blue); font-size: 1.1rem; flex-shrink: 0; }
+  .info-text h4 { font-size: 0.95rem; font-weight: 800; color: var(--dark); margin-bottom: 4px; }
+  .info-text p { font-size: 0.88rem; color: var(--gray); font-weight: 500; line-height: 1.6; }
+
+  /* ===== ABOUT PAGE ===== */
+  .about-page { padding-top: 70px; }
+  .about-hero { background: linear-gradient(145deg, var(--blue), #1d4ed8); padding: 80px 5%; text-align: center; color: white; }
+  .about-hero h1 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 900; margin-bottom: 16px; }
+  .about-hero p { font-size: 1.05rem; color: rgba(255,255,255,0.8); max-width: 600px; margin: 0 auto; font-weight: 500; line-height: 1.8; }
+  .about-section { padding: 80px 5%; max-width: 1100px; margin: 0 auto; }
+  .mission-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; margin-bottom: 80px; }
+  .mission-text h2 { font-size: 2rem; font-weight: 900; color: var(--dark); margin-bottom: 18px; }
+  .mission-text p { font-size: 0.97rem; color: var(--gray); line-height: 1.9; font-weight: 500; margin-bottom: 14px; }
+  .mission-visual { background: linear-gradient(135deg, var(--blue-soft), #fef3e2); border-radius: 24px; padding: 48px; text-align: center; font-size: 5rem; }
+  .values-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; margin-bottom: 80px; }
+  .value-card { background: white; border-radius: var(--radius); padding: 28px; box-shadow: var(--shadow); text-align: center; transition: all var(--transition); }
+  .value-card:hover { transform: translateY(-6px); }
+  .value-icon { font-size: 2.5rem; margin-bottom: 14px; }
+  .value-card h3 { font-size: 1.05rem; font-weight: 800; color: var(--dark); margin-bottom: 8px; }
+  .value-card p { font-size: 0.88rem; color: var(--gray); line-height: 1.7; font-weight: 500; }
+  .team-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 24px; }
+  .team-card { background: white; border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); text-align: center; transition: all var(--transition); }
+  .team-card:hover { transform: translateY(-6px); }
+  .team-avatar { width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+  .team-card h4 { font-size: 1rem; font-weight: 800; color: var(--dark); margin-bottom: 4px; }
+  .team-card p { font-size: 0.82rem; color: var(--gray); font-weight: 600; }
+
+  /* ===== LEARNING PATHS PAGE ===== */
+  .paths-page { padding-top: 70px; }
+  .paths-page-hero { background: linear-gradient(135deg, var(--blue-soft), white); padding: 70px 5% 50px; text-align: center; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 1024px) {
+    .hero-content { gap: 40px; }
+    .stats-grid { grid-template-columns: repeat(2,1fr); }
+    .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
+    .dash-stats { grid-template-columns: repeat(2,1fr); }
+    .dash-grid { grid-template-columns: 1fr; }
+    .dashboard-layout { grid-template-columns: 220px 1fr; }
+    .course-content-layout { grid-template-columns: 1fr; }
+    .course-content-layout .course-sidebar-card { display: none; }
+    .lesson-layout { grid-template-columns: 1fr; }
+    .lesson-sidebar { display: none; }
+    .contact-content { grid-template-columns: 1fr; }
+    .mission-grid { grid-template-columns: 1fr; }
+    .values-grid { grid-template-columns: repeat(2,1fr); }
+    .team-grid { grid-template-columns: repeat(2,1fr); }
+  }
+
+  @media (max-width: 768px) {
+    .nav-links, .nav-actions { display: none; }
+    .hamburger { display: flex; }
+    .hero-content { grid-template-columns: 1fr; text-align: center; }
+    .hero-visual { order: -1; max-width: 340px; margin: 0 auto; }
+    .hero-buttons { justify-content: center; }
+    .hero-stats { justify-content: center; }
+    .hero-desc { margin: 0 auto 36px; }
+    .hero-card-float { display: none; }
+    .stats-grid { grid-template-columns: repeat(2,1fr); }
+    .footer-grid { grid-template-columns: 1fr; }
+    .dashboard-layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .dashboard-main { padding: 20px; }
+    .dash-stats { grid-template-columns: repeat(2,1fr); }
+    .auth-card { padding: 32px 24px; }
+    .lesson-main { padding: 20px; }
+    .about-section { padding: 40px 5%; }
+    .values-grid { grid-template-columns: 1fr; }
+    .team-grid { grid-template-columns: repeat(2,1fr); }
+  }
+
+  @media (max-width: 480px) {
+    .dash-stats { grid-template-columns: 1fr 1fr; }
+    .team-grid { grid-template-columns: repeat(2,1fr); }
+    .chars-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ===== MOBILE NAV ===== */
+  .mobile-nav {
+    display: none; position: fixed; top: 70px; left: 0; right: 0; z-index: 999;
+    background: white; box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+    padding: 20px; flex-direction: column; gap: 8px;
+  }
+  .mobile-nav.open { display: flex; }
+  .mobile-nav a { padding: 12px 16px; border-radius: 10px; color: var(--dark); font-weight: 700; font-size: 1rem; text-decoration: none; cursor: pointer; transition: all var(--transition); }
+  .mobile-nav a:hover { background: var(--blue-soft); color: var(--blue); }
+
+  /* ===== SCROLL ANIMATIONS ===== */
+  .fade-in { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--dark); color: white; padding: 14px 24px; border-radius: 12px;
+    font-weight: 700; font-size: 0.92rem; z-index: 9999;
+    transition: transform 0.4s ease; box-shadow: var(--shadow-lg);
+    display: flex; align-items: center; gap: 10px; white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.success { background: linear-gradient(135deg, #059669, #10B981); }
+  .toast.error { background: linear-gradient(135deg, #DC2626, #EF4444); }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <div class="nav-logo" onclick="navigate('home')">
+    <div class="logo-icon"><i class="fas fa-code"></i></div>
+    CodeKids
+  </div>
+  <ul class="nav-links">
+    <li><a onclick="navigate('home')">الرئيسية</a></li>
+    <li><a onclick="navigate('paths')">المسارات</a></li>
+    <li><a onclick="navigate('about')">عنا</a></li>
+    <li><a onclick="navigate('contact')">تواصل</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="btn-ghost" onclick="navigate('login')">تسجيل الدخول</button>
+    <button class="btn-primary" onclick="navigate('register')">ابدأ الآن</button>
+  </div>
+  <div class="hamburger" id="hamburger" onclick="toggleMobileNav()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav" id="mobileNav">
+  <a onclick="navigate('home');toggleMobileNav()">الرئيسية</a>
+  <a onclick="navigate('paths');toggleMobileNav()">المسارات</a>
+  <a onclick="navigate('about');toggleMobileNav()">عنا</a>
+  <a onclick="navigate('contact');toggleMobileNav()">تواصل</a>
+  <a onclick="navigate('login');toggleMobileNav()">تسجيل الدخول</a>
+  <a onclick="navigate('register');toggleMobileNav()" style="background:var(--blue);color:white;text-align:center;">ابدأ الآن</a>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ==================== HOME PAGE ==================== -->
+<div id="page-home" class="page active">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-text">
+        <div class="hero-badge"><div class="dot"></div> منصة تعليمية رائدة للأطفال</div>
+        <h1>تعلم <span class="highlight">البرمجة</span><br>والذكاء الاصطناعي<br>بطريقة ممتعة</h1>
+        <p class="hero-desc">منصة تعليمية متكاملة للأطفال من 8 إلى 14 سنة، تجمع بين التعلم والترفيه لبناء مهارات المستقبل</p>
+        <div class="hero-buttons">
+          <button class="btn-orange" onclick="navigate('register')"><i class="fas fa-rocket"></i> ابدأ الآن مجاناً</button>
+          <button class="btn-outline-white" style="background:transparent;border-color:var(--blue);color:var(--blue);" onclick="document.getElementById('video-section').scrollIntoView({behavior:'smooth'})">
+            <i class="fas fa-play-circle"></i> شاهد الفيديو
+          </button>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat-item"><div class="num">+1000</div><div class="lbl">طالب نشط</div></div>
+          <div class="hero-stat-item"><div class="num">+50</div><div class="lbl">دورة تعليمية</div></div>
+          <div class="hero-stat-item"><div class="num">4.9⭐</div><div class="lbl">تقييم المنصة</div></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-illustration">
+          <div class="illus-grid">
+            <div class="illus-cell blue">💻</div>
+            <div class="illus-cell orange">🤖</div>
+            <div class="illus-cell soft">🎯</div>
+            <div class="illus-cell dark">⚡</div>
+            <div class="illus-cell green-cell">🚀</div>
+            <div class="illus-cell light">🧠</div>
+            <div class="illus-cell yellow">⭐</div>
+            <div class="illus-cell pink">🎮</div>
+            <div class="illus-cell purple">🔮</div>
+          </div>
+        </div>
+        <div class="hero-card-float card-1">
+          <div class="float-icon blue">🏆</div>
+          <div class="float-text"><div class="t1">إنجاز جديد!</div><div class="t2">أكملت 5 دروس</div></div>
+        </div>
+        <div class="hero-card-float card-2">
+          <div class="float-icon orange">📈</div>
+          <div class="float-text"><div class="t1">تقدمك 85%</div><div class="t2">مسار المبتدئين</div></div>
+        </div>
+        <div class="hero-card-float card-3">
+          <div class="float-icon green">✅</div>
+          <div class="float-text"><div class="t1">درس مكتمل</div><div class="t2">Python Basics</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIDEO SECTION -->
+  <section class="video-section" id="video-section">
+    <div class="section-header fade-in">
+      <div class="section-tag"><i class="fas fa-play"></i> فيديو تعريفي</div>
+      <h2 class="section-title">اكتشف كيف تعمل <span class="accent">CodeKids</span></h2>
+      <p class="section-desc">شاهد كيف يتعلم الأطفال البرمجة والذكاء الاصطناعي بطريقة مثيرة ومشوقة</p>
+    </div>
+    <div class="video-wrapper fade-in">
+      <div class="video-thumb" onclick="showToast('سيتم تشغيل الفيديو قريباً 🎬','success')">
+        <div class="play-btn">
+          <div class="ring"></div>
+          <i class="fas fa-play" style="margin-right:4px;"></i>
+        </div>
+        <div class="video-label">
+          <span class="vl-text">🎬 مقدمة منصة CodeKids — رحلتك في عالم البرمجة</span>
+          <span class="vl-dur">5:32</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section style="background:white;">
+    <div class="section-header fade-in">
+      <div class="section-tag"><i class="fas fa-star"></i> مميزاتنا</div>
+      <h2 class="section-title">لماذا تختار <span class="accent">CodeKids</span>؟</h2>
+      <p class="section-desc">نقدم تجربة تعليمية فريدة تجمع بين المتعة والاحترافية لتنمية مهارات أطفالنا</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card fade-in" style="--feature-color:#DBEAFE;">
+        <div class="feature-icon"><span>💻</span></div>
+        <h3>تعلم البرمجة من الصفر</h3>
+        <p>دورات مصممة خصيصاً للأطفال تبدأ من المفاهيم الأساسية وصولاً إلى بناء مشاريع حقيقية بطريقة مبسطة وممتعة</p>
+      </div>
+      <div class="feature-card fade-in" style="--feature-color:#FFF7ED;">
+        <div class="feature-icon"><span>🤖</span></div>
+        <h3>تعلم الذكاء الاصطناعي</h3>
+        <p>مقدمة مبسطة لعالم الذكاء الاصطناعي وتعلم الآلة بأسلوب تفاعلي يناسب الأطفال ويشعل فضولهم</p>
+      </div>
+      <div class="feature-card fade-in" style="--feature-color:#F0FDF4;">
+        <div class="feature-icon"><span>🛠️</span></div>
+        <h3>مشاريع عملية</h3>
+        <p>طبّق ما تتعلمه في مشاريع حقيقية ومثيرة — من ألعاب بسيطة إلى تطبيقات صغيرة تُحدث فرقاً حقيقياً</p>
+      </div>
+      <div class="feature-card fade-in" style="--feature-color:#F5F3FF;">
+        <div class="feature-icon"><span>📊</span></div>
+        <h3>متابعة التقدم</h3>
+        <p>لوحة تحكم ذكية تعرض تقدم طفلك بشكل مرئي واضح مع إشعارات الإنجازات والشهادات التحفيزية</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEARNING PATHS -->
+  <section class="paths-section">
+    <div class="section-header fade-in">
+      <div class="section-tag"><i class="fas fa-road"></i> مسارات التعلم</div>
+      <h2 class="section-title">اختر <span class="accent">مسارك</span> التعليمي</h2>
+      <p class="section-desc">ثلاثة مسارات متكاملة تناسب جميع المستويات — من المبتدئ إلى المتقدم</p>
+    </div>
+    <div class="paths-grid">
+      <div class="path-card fade-in">
+        <div class="path-thumb beginner">
+          <div class="path-badge b1">مبتدئ</div>
+          🌱
+        </div>
+        <div class="path-body">
+          <h3>مسار المبتدئين</h3>
+          <p>ابدأ رحلتك في عالم البرمجة من الصفر. تعلم المفاهيم الأساسية بطريقة بصرية تفاعلية ومبسطة</p>
+          <div class="path-meta">
+            <span><i class="fas fa-book"></i> 12 دورة</span>
+            <span><i class="fas fa-clock"></i> 3 أشهر</span>
+            <span><i class="fas fa-users"></i> 8-10 سنوات</span>
+          </div>
+          <button class="btn-path" onclick="navigate('course')">ابدأ المسار</button>
+        </div>
+      </div>
+      <div class="path-card fade-in">
+        <div class="path-thumb intermediate">
+          <div class="path-badge b2">متوسط</div>
+          🚀
+        </div>
+        <div class="path-body">
+          <h3>مسار المتوسطين</h3>
+          <p>طوّر مهاراتك وتعلم بناء تطبيقات حقيقية واكتشف عالم الذكاء الاصطناعي بخطوات ممتعة ومحفزة</p>
+          <div class="path-meta">
+            <span><i class="fas fa-book"></i> 18 دورة</span>
+            <span><i class="fas fa-clock"></i> 5 أشهر</span>
+            <span><i class="fas fa-users"></i> 11-12 سنة</span>
+          </div>
+          <button class="btn-path" onclick="navigate('course')">ابدأ المسار</button>
+        </div>
+      </div>
+      <div class="path-card fade-in">
+        <div class="path-thumb advanced">
+          <div class="path-badge b3">متقدم</div>
+          🏆
+        </div>
+        <div class="path-body">
+          <h3>مسار المتقدمين</h3>
+          <p>احترف البرمجة وبناء مشاريع ذكاء اصطناعي حقيقية وكن من أبرع المبرمجين الصغار في العالم</p>
+          <div class="path-meta">
+            <span><i class="fas fa-book"></i> 24 دورة</span>
+            <span><i class="fas fa-clock"></i> 8 أشهر</span>
+            <span><i class="fas fa-users"></i> 13-14 سنة</span>
+          </div>
+          <button class="btn-path" onclick="navigate('course')">ابدأ المسار</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHARACTERS -->
+  <section class="chars-section">
+    <div class="section-header fade-in">
+      <div class="section-tag"><i class="fas fa-users"></i> شخصياتنا</div>
+      <h2 class="section-title">رفقاؤك في رحلة <span class="accent">التعلم</span></h2>
+      <p class="section-desc">شخصيات تعليمية فريدة ستصاحبك في كل خطوة من رحلتك</p>
+    </div>
+    <div class="chars-grid">
+      <div class="char-card fade-in">
+        <div class="char-avatar lin">🧒</div>
+        <div class="char-name">لين</div>
+        <div class="char-role">مبرمجة شابة | مرشدة المبتدئين</div>
+        <p class="char-desc">لين فتاة ذكية تحب البرمجة منذ طفولتها. ستساعدك على تعلم أساسيات البرمجة بطريقة ممتعة وبسيطة</p>
+      </div>
+      <div class="char-card fade-in">
+        <div class="char-avatar salim">👦</div>
+        <div class="char-name">سالم</div>
+        <div class="char-role">مهندس شاب | خبير المشاريع</div>
+        <p class="char-desc">سالم فتى مغامر يحب بناء المشاريع العملية. سيرشدك لبناء تطبيقاتك الأولى وتحويل أفكارك لواقع</p>
+      </div>
+      <div class="char-card fade-in">
+        <div class="char-avatar robot">🤖</div>
+        <div class="char-name">رأي</div>
+        <div class="char-role">روبوت ذكي | مساعد الذكاء الاصطناعي</div>
+        <p class="char-desc">رأي روبوت ذكي مرح يعلّمك أسرار الذكاء الاصطناعي بطريقة بسيطة وشيّقة مليئة بالتجارب الممتعة</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="stats-section">
+    <div class="stats-grid">
+      <div class="stat-card fade-in">
+        <div class="stat-icon">👩‍💻</div>
+        <div class="stat-num" data-target="1000">0</div>
+        <div class="stat-label">طالب وطالبة مسجّل</div>
+      </div>
+      <div class="stat-card fade-in">
+        <div class="stat-icon">📚</div>
+        <div class="stat-num" data-target="50">0</div>
+        <div class="stat-label">دورة تعليمية متنوعة</div>
+      </div>
+      <div class="stat-card fade-in">
+        <div class="stat-icon">🛠️</div>
+        <div class="stat-num" data-target="20">0</div>
+        <div class="stat-label">مشروع تطبيقي</div>
+      </div>
+      <div class="stat-card fade-in">
+        <div class="stat-icon">🏆</div>
+        <div class="stat-num" data-target="10">0</div>
+        <div class="stat-label">تحدي برمجي أسبوعي</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="cta-content fade-in">
+      <div class="section-tag" style="background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.9);border-color:rgba(255,255,255,0.2);margin-bottom:20px;">
+        <i class="fas fa-rocket"></i> ابدأ رحلتك اليوم
+      </div>
+      <h2>جاهز لبدء رحلتك<br>في عالم البرمجة؟</h2>
+      <p>انضم إلى أكثر من 1000 طفل يتعلمون البرمجة والذكاء الاصطناعي بطريقة ممتعة ومحفزة. التسجيل مجاني تماماً!</p>
+      <div class="cta-buttons">
+        <button class="btn-orange" onclick="navigate('register')"><i class="fas fa-rocket"></i> ابدأ الآن مجاناً</button>
+        <button class="btn-outline-white" onclick="navigate('paths')"><i class="fas fa-compass"></i> استكشف المسارات</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo">
+          <div class="fl-icon"><i class="fas fa-code"></i></div>
+          CodeKids
+        </div>
+        <p class="footer-desc">منصة تعليمية متكاملة تعلّم الأطفال البرمجة والذكاء الاصطناعي بأسلوب مبتكر وممتع يناسب جيل المستقبل</p>
+        <div class="social-icons">
+          <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+          <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+          <a href="#" class="social-icon"><i class="fab fa-youtube"></i></a>
+          <a href="#" class="social-icon"><i class="fab fa-tiktok"></i></a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>المنصة</h4>
+        <ul class="footer-links">
+          <li><a onclick="navigate('home')">الرئيسية</a></li>
+          <li><a onclick="navigate('paths')">مسارات التعلم</a></li>
+          <li><a onclick="navigate('about')">عن المنصة</a></li>
+          <li><a onclick="navigate('contact')">تواصل معنا</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>الدورات</h4>
+        <ul class="footer-links">
+          <li><a onclick="navigate('course')">برمجة للمبتدئين</a></li>
+          <li><a onclick="navigate('course')">Python للأطفال</a></li>
+          <li><a onclick="navigate('course')">الذكاء الاصطناعي</a></li>
+          <li><a onclick="navigate('course')">تطوير الألعاب</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>تواصل</h4>
+        <ul class="footer-links">
+          <li><a>info@codekids.com</a></li>
+          <li><a>+966 50 000 0000</a></li>
+          <li><a>الرياض، المملكة العربية السعودية</a></li>
+          <li><a onclick="navigate('contact')">أرسل رسالة</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 CodeKids. جميع الحقوق محفوظة.</p>
+      <p>صنع بـ ❤️ للجيل القادم</p>
+    </div>
+  </footer>
+</div>
+
+<!-- ==================== LEARNING PATHS PAGE ==================== -->
+<div id="page-paths" class="page">
+  <div class="paths-page">
+    <div class="paths-page-hero">
+      <div class="section-tag"><i class="fas fa-road"></i> مسارات التعلم</div>
+      <h1 class="section-title" style="margin-top:12px;">اختر <span class="accent">مسارك</span> المناسب</h1>
+      <p class="section-desc">خطط تعليمية متكاملة مصممة لكل مستوى لضمان التقدم الأمثل</p>
+    </div>
+    <section style="background:white;">
+      <div class="paths-grid" style="max-width:1280px;margin:0 auto;">
+        <div class="path-card">
+          <div class="path-thumb beginner"><div class="path-badge b1">مبتدئ</div>🌱</div>
+          <div class="path-body">
+            <h3>مسار المبتدئين</h3>
+            <p>ابدأ رحلتك في عالم البرمجة من الصفر. تعلم المفاهيم الأساسية بطريقة بصرية تفاعلية مبسطة</p>
+            <div class="path-meta"><span><i class="fas fa-book"></i> 12 دورة</span><span><i class="fas fa-clock"></i> 3 أشهر</span></div>
+            <button class="btn-path" onclick="navigate('course')">ابدأ المسار →</button>
+          </div>
+        </div>
+        <div class="path-card">
+          <div class="path-thumb intermediate"><div class="path-badge b2">متوسط</div>🚀</div>
+          <div class="path-body">
+            <h3>مسار المتوسطين</h3>
+            <p>طوّر مهاراتك وتعلم بناء تطبيقات حقيقية واكتشف الذكاء الاصطناعي بخطوات ممتعة ومحفزة</p>
+            <div class="path-meta"><span><i class="fas fa-book"></i> 18 دورة</span><span><i class="fas fa-clock"></i> 5 أشهر</span></div>
+            <button class="btn-path" onclick="navigate('course')">ابدأ المسار →</button>
+          </div>
+        </div>
+        <div class="path-card">
+          <div class="path-thumb advanced"><div class="path-badge b3">متقدم</div>🏆</div>
+          <div class="path-body">
+            <h3>مسار المتقدمين</h3>
+            <p>احترف البرمجة وبناء مشاريع ذكاء اصطناعي حقيقية وكن من أبرع المبرمجين الصغار</p>
+            <div class="path-meta"><span><i class="fas fa-book"></i> 24 دورة</span><span><i class="fas fa-clock"></i> 8 أشهر</span></div>
+            <button class="btn-path" onclick="navigate('course')">ابدأ المسار →</button>
+          </div>
+        </div>
+        <div class="path-card">
+          <div class="path-thumb" style="background:linear-gradient(135deg,#ECFDF5,#D1FAE5);"><div class="path-badge" style="background:#059669;color:white;">جديد</div>🎮</div>
+          <div class="path-body">
+            <h3>تطوير الألعاب</h3>
+            <p>تعلم كيف تصنع ألعابك الإلكترونية الخاصة باستخدام أدوات بسيطة وممتعة مصممة للأطفال</p>
+            <div class="path-meta"><span><i class="fas fa-book"></i> 10 دورات</span><span><i class="fas fa-clock"></i> 2 شهر</span></div>
+            <button class="btn-path" onclick="navigate('course')">ابدأ المسار →</button>
+          </div>
+        </div>
+        <div class="path-card">
+          <div class="path-thumb" style="background:linear-gradient(135deg,#EFF6FF,#DBEAFE);"><div class="path-badge" style="background:#1d4ed8;color:white;">شعبي</div>🎨</div>
+          <div class="path-body">
+            <h3>تصميم المواقع</h3>
+            <p>تعلم تصميم وبناء مواقع ويب جميلة باستخدام HTML وCSS بطريقة مرحة وإبداعية</p>
+            <div class="path-meta"><span><i class="fas fa-book"></i> 15 دورة</span><span><i class="fas fa-clock"></i> 4 أشهر</span></div>
+            <button class="btn-path" onclick="navigate('course')">ابدأ المسار →</button>
+          </div>
+        </div>
+        <div class="path-card">
+          <div class="path-thumb" style="background:linear-gradient(135deg,#FFF7ED,#FFEDD5);"><div class="path-badge" style="background:#ea580c;color:white;">تحدي</div>🧩</div>
+          <div class="path-body">
+            <h3>تحديات البرمجة</h3>
+            <p>اختبر مهاراتك بتحديات برمجية أسبوعية ممتعة واربح شارات وجوائز تحفيزية رائعة</p>
+            <div class="path-meta"><span><i class="fas fa-book"></i> 10+ تحدي</span><span><i class="fas fa-clock"></i> مستمر</span></div>
+            <button class="btn-path" onclick="navigate('course')">ابدأ التحدي →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- Footer inside page -->
+    <footer>
+      <div class="footer-bottom" style="border-top:none;padding-top:0;">
+        <p>© 2025 CodeKids. جميع الحقوق محفوظة.</p>
+        <p><a onclick="navigate('home')" style="color:var(--blue-light);cursor:pointer;">العودة للرئيسية</a></p>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- ==================== ABOUT PAGE ==================== -->
+<div id="page-about" class="page">
+  <div class="about-page">
+    <div class="about-hero">
+      <div class="section-tag" style="background:rgba(255,255,255,0.15);color:white;border-color:rgba(255,255,255,0.3);margin-bottom:16px;"><i class="fas fa-info-circle"></i> عن المنصة</div>
+      <h1>نحن CodeKids</h1>
+      <p>نؤمن بأن كل طفل يستحق تعلم لغة المستقبل — البرمجة والذكاء الاصطناعي — بطريقة ممتعة ومحفزة</p>
+    </div>
+    <div class="about-section">
+      <div class="mission-grid">
+        <div class="mission-text">
+          <h2>رسالتنا</h2>
+          <p>CodeKids منصة تعليمية رائدة تهدف إلى تمكين الجيل القادم من اكتساب مهارات البرمجة والذكاء الاصطناعي منذ الصغر، وذلك من خلال محتوى تعليمي عالي الجودة مصمم خصيصاً للأطفال.</p>
+          <p>نؤمن بأن التعليم يجب أن يكون ممتعاً ومحفزاً، لذا نجمع بين التقنية الحديثة وأساليب التعليم التفاعلية لضمان تجربة تعليمية استثنائية لكل طفل.</p>
+        </div>
+        <div class="mission-visual">🎓</div>
+      </div>
+      <div class="section-header" style="margin-bottom:40px;">
+        <h2 class="section-title">قيمنا <span class="accent">الأساسية</span></h2>
+      </div>
+      <div class="values-grid" style="margin-bottom:60px;">
+        <div class="value-card"><div class="value-icon">🎯</div><h3>التركيز على الطفل</h3><p>كل قرار نتخذه يضع الطفل ومصلحته في المقام الأول</p></div>
+        <div class="value-card"><div class="value-icon">🚀</div><h3>الابتكار المستمر</h3><p>نبتكر باستمرار لنقدم أفضل تجربة تعليمية ممكنة</p></div>
+        <div class="value-card"><div class="value-icon">🤝</div><h3>المجتمع التعليمي</h3><p>نبني مجتمعاً داعماً من الأطفال والمعلمين والأهل</p></div>
+        <div class="value-card"><div class="value-icon">⭐</div><h3>الجودة أولاً</h3><p>محتوى عالي الجودة مراجع من خبراء تعليم وتقنية</p></div>
+        <div class="value-card"><div class="value-icon">🌍</div><h3>التنوع والشمولية</h3><p>منصة للجميع بغض النظر عن الخلفية أو القدرات</p></div>
+        <div class="value-card"><div class="value-icon">🔒</div><h3>الأمان الرقمي</h3><p>بيئة آمنة ومحمية لأطفالنا على الإنترنت</p></div>
+      </div>
+      <div class="section-header" style="margin-bottom:40px;">
+        <h2 class="section-title">فريقنا <span class="accent">المتميز</span></h2>
+      </div>
+      <div class="team-grid">
+        <div class="team-card"><div class="team-avatar" style="background:linear-gradient(135deg,var(--blue),var(--blue-light));">👨‍💼</div><h4>أحمد الزهراني</h4><p>المؤسس والرئيس التنفيذي</p></div>
+        <div class="team-card"><div class="team-avatar" style="background:linear-gradient(135deg,var(--orange),var(--orange-light));">👩‍🏫</div><h4>سارة العمري</h4><p>مديرة المحتوى التعليمي</p></div>
+        <div class="team-card"><div class="team-avatar" style="background:linear-gradient(135deg,#8B5CF6,#C4B5FD);">👨‍💻</div><h4>محمد القحطاني</h4><p>رئيس قسم التقنية</p></div>
+        <div class="team-card"><div class="team-avatar" style="background:linear-gradient(135deg,#10B981,#6EE7B7);">👩‍🎨</div><h4>نورة السالم</h4><p>مديرة تجربة المستخدم</p></div>
+      </div>
+    </div>
+    <footer>
+      <div class="footer-bottom" style="border-top:none;">
+        <p>© 2025 CodeKids. جميع الحقوق محفوظة.</p>
+        <p><a onclick="navigate('home')" style="color:var(--blue-light);cursor:pointer;">العودة للرئيسية</a></p>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- ==================== CONTACT PAGE ==================== -->
+<div id="page-contact" class="page">
+  <div class="contact-page">
+    <div class="contact-hero">
+      <div class="section-tag"><i class="fas fa-envelope"></i> تواصل معنا</div>
+      <h1 class="section-title" style="margin-top:12px;">نسعد <span class="accent">بسماعك</span></h1>
+      <p class="section-desc">تواصل معنا لأي استفسار أو اقتراح، فريقنا جاهز لمساعدتك</p>
+    </div>
+    <div class="contact-content">
+      <div class="contact-form-card">
+        <h3 style="font-size:1.3rem;font-weight:800;color:var(--dark);margin-bottom:24px;">أرسل رسالة</h3>
+        <div class="form-group">
+          <label>الاسم الكامل</label>
+          <input type="text" class="form-control" placeholder="أدخل اسمك الكامل">
+        </div>
+        <div class="form-group">
+          <label>البريد الإلكتروني</label>
+          <input type="email" class="form-control" placeholder="example@email.com" dir="ltr">
+        </div>
+        <div class="form-group">
+          <label>الموضوع</label>
+          <input type="text" class="form-control" placeholder="موضوع رسالتك">
+        </div>
+        <div class="form-group">
+          <label>الرسالة</label>
+          <textarea class="form-control" rows="5" placeholder="اكتب رسالتك هنا..." style="resize:vertical;"></textarea>
+        </div>
+        <button class="btn-full" onclick="showToast('تم إرسال رسالتك بنجاح! سنتواصل معك قريباً 📨','success')"><i class="fas fa-paper-plane"></i> إرسال الرسالة</button>
+      </div>
+      <div class="contact-info-card">
+        <h3 style="font-size:1.3rem;font-weight:800;color:var(--dark);margin-bottom:24px;">معلومات التواصل</h3>
+        <div class="info-item"><div class="info-icon"><i class="fas fa-envelope"></i></div><div class="info-text"><h4>البريد الإلكتروني</h4><p>info@codekids.com<br>support@codekids.com</p></div></div>
+        <div class="info-item"><div class="info-icon"><i class="fas fa-phone"></i></div><div class="info-text"><h4>الهاتف</h4><p>+966 50 000 0000<br>الأحد – الخميس: 9 ص – 6 م</p></div></div>
+        <div class="info-item"><div class="info-icon"><i class="fas fa-map-marker-alt"></i></div><div class="info-text"><h4>العنوان</h4><p>الرياض، المملكة العربية السعودية<br>حي العليا، شارع التحلية</p></div></div>
+        <div style="margin-top:32px;background:var(--blue-soft);border-radius:var(--radius-sm);padding:20px;text-align:center;">
+          <div style="font-size:3rem;margin-bottom:12px;">🗺️</div>
+          <p style="font-size:0.9rem;color:var(--gray);font-weight:600;">الرياض، المملكة العربية السعودية</p>
+        </div>
+      </div>
+    </div>
+    <footer>
+      <div class="footer-bottom" style="border-top:none;">
+        <p>© 2025 CodeKids. جميع الحقوق محفوظة.</p>
+        <p><a onclick="navigate('home')" style="color:var(--blue-light);cursor:pointer;">العودة للرئيسية</a></p>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- ==================== LOGIN PAGE ==================== -->
+<div id="page-login" class="page">
+  <div class="auth-page">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-logo">💻 CodeKids</div>
+        <h2>مرحباً بعودتك!</h2>
+        <p>سجّل دخولك لمتابعة رحلة التعلم</p>
+      </div>
+      <div class="form-group">
+        <label>البريد الإلكتروني</label>
+        <input type="email" class="form-control" id="login-email" placeholder="example@email.com" dir="ltr">
+      </div>
+      <div class="form-group">
+        <label>كلمة المرور</label>
+        <input type="password" class="form-control" id="login-pass" placeholder="••••••••" dir="ltr">
+      </div>
+      <div style="text-align:left;margin-bottom:4px;">
+        <a href="#" style="font-size:0.85rem;color:var(--blue);font-weight:700;text-decoration:none;">نسيت كلمة المرور؟</a>
+      </div>
+      <button class="btn-full" onclick="handleLogin()"><i class="fas fa-sign-in-alt"></i> تسجيل الدخول</button>
+      <div class="auth-footer">
+        ليس لديك حساب؟ <a onclick="navigate('register')">سجّل الآن</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== REGISTER PAGE ==================== -->
+<div id="page-register" class="page">
+  <div class="auth-page">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-logo">🚀 CodeKids</div>
+        <h2>انضم إلينا اليوم!</h2>
+        <p>ابدأ رحلتك في عالم البرمجة مجاناً</p>
+      </div>
+      <div class="form-group">
+        <label>الاسم الكامل</label>
+        <input type="text" class="form-control" id="reg-name" placeholder="أدخل اسمك الكامل">
+      </div>
+      <div class="form-group">
+        <label>العمر</label>
+        <select class="form-control" id="reg-age">
+          <option value="">اختر عمرك</option>
+          <option>8 سنوات</option><option>9 سنوات</option><option>10 سنوات</option>
+          <option>11 سنة</option><option>12 سنة</option><option>13 سنة</option><option>14 سنة</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>البريد الإلكتروني</label>
+        <input type="email" class="form-control" id="reg-email" placeholder="example@email.com" dir="ltr">
+      </div>
+      <div class="form-group">
+        <label>كلمة المرور</label>
+        <input type="password" class="form-control" id="reg-pass" placeholder="••••••••" dir="ltr">
+      </div>
+      <button class="btn-full" onclick="handleRegister()"><i class="fas fa-user-plus"></i> إنشاء الحساب مجاناً</button>
+      <div class="auth-footer">
+        لديك حساب بالفعل؟ <a onclick="navigate('login')">تسجيل الدخول</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== DASHBOARD PAGE ==================== -->
+<div id="page-dashboard" class="page">
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar">👦</div>
+        <div class="sidebar-name">أحمد محمد</div>
+        <div class="sidebar-level">🌟 مستوى متوسط</div>
+      </div>
+      <ul class="sidebar-nav">
+        <li><a class="active"><i class="fas fa-home"></i> لوحة التحكم</a></li>
+        <li><a onclick="navigate('course')"><i class="fas fa-graduation-cap"></i> دوراتي</a></li>
+        <li><a onclick="navigate('paths')"><i class="fas fa-road"></i> المسارات</a></li>
+        <li><a><i class="fas fa-trophy"></i> الإنجازات</a></li>
+        <li><a><i class="fas fa-chart-line"></i> تقدمي</a></li>
+        <li><a><i class="fas fa-cog"></i> الإعدادات</a></li>
+        <li><a onclick="navigate('home')" style="color:#EF4444;"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a></li>
+      </ul>
+    </aside>
+    <main class="dashboard-main">
+      <div class="dash-welcome">
+        <h2>مرحباً، أحمد! 👋</h2>
+        <p>واصل رحلتك التعليمية — لديك درسان بانتظارك اليوم</p>
+      </div>
+      <div class="dash-stats">
+        <div class="dash-stat"><div class="dash-stat-icon blue"><i class="fas fa-book-open"></i></div><div class="dash-stat-text"><div class="val">3</div><div class="lbl">دورات نشطة</div></div></div>
+        <div class="dash-stat"><div class="dash-stat-icon orange"><i class="fas fa-fire"></i></div><div class="dash-stat-text"><div class="val">7</div><div class="lbl">أيام متتالية</div></div></div>
+        <div class="dash-stat"><div class="dash-stat-icon green"><i class="fas fa-check-circle"></i></div><div class="dash-stat-text"><div class="val">24</div><div class="lbl">درس مكتمل</div></div></div>
+        <div class="dash-stat"><div class="dash-stat-icon purple"><i class="fas fa-trophy"></i></div><div class="dash-stat-text"><div class="val">8</div><div class="lbl">شارة مكتسبة</div></div></div>
+      </div>
+      <div class="dash-grid">
+        <div class="dash-card">
+          <h3>واصل التعلم <a onclick="navigate('course')">عرض الكل</a></h3>
+          <div class="continue-item" onclick="navigate('lesson')">
+            <div class="continue-thumb" style="background:var(--blue-soft);">💻</div>
+            <div class="continue-info">
+              <div class="ci-title">Python للمبتدئين</div>
+              <div class="ci-sub">الدرس 7: الحلقات التكرارية</div>
+              <div class="progress-bar"><div class="progress-fill" style="width:65%;"></div></div>
+            </div>
+            <span style="color:var(--blue);font-size:0.8rem;font-weight:800;">65%</span>
+          </div>
+          <div class="continue-item" onclick="navigate('lesson')">
+            <div class="continue-thumb" style="background:#FFF7ED;">🤖</div>
+            <div class="continue-info">
+              <div class="ci-title">مقدمة في الذكاء الاصطناعي</div>
+              <div class="ci-sub">الدرس 3: ما هو التعلم الآلي؟</div>
+              <div class="progress-bar"><div class="progress-fill" style="width:30%;"></div></div>
+            </div>
+            <span style="color:var(--orange);font-size:0.8rem;font-weight:800;">30%</span>
+          </div>
+          <div class="continue-item" onclick="navigate('lesson')">
+            <div class="continue-thumb" style="background:#F0FDF4;">🎮</div>
+            <div class="continue-info">
+              <div class="ci-title">تطوير الألعاب</div>
+              <div class="ci-sub">الدرس 1: مرحباً بعالم الألعاب</div>
+              <div class="progress-bar"><div class="progress-fill" style="width:10%;"></div></div>
+            </div>
+            <span style="color:#16A34A;font-size:0.8rem;font-weight:800;">10%</span>
+          </div>
+        </div>
+        <div class="dash-card">
+          <h3>إنجازاتي 🏆</h3>
+          <div class="achievement-grid">
+            <div class="achievement"><div class="badge">🚀</div><div class="a-name">المنطلق</div></div>
+            <div class="achievement"><div class="badge">⭐</div><div class="a-name">النجم</div></div>
+            <div class="achievement"><div class="badge">🔥</div><div class="a-name">المواظب</div></div>
+            <div class="achievement"><div class="badge">💡</div><div class="a-name">المبدع</div></div>
+            <div class="achievement"><div class="badge">🎯</div><div class="a-name">الدقيق</div></div>
+            <div class="achievement" style="opacity:0.4;"><div class="badge">🏆</div><div class="a-name">البطل</div></div>
+            <div class="achievement" style="opacity:0.4;"><div class="badge">👑</div><div class="a-name">الخبير</div></div>
+            <div class="achievement" style="opacity:0.4;"><div class="badge">💎</div><div class="a-name">الماسي</div></div>
+            <div class="achievement" style="opacity:0.4;"><div class="badge">🌟</div><div class="a-name">الأسطورة</div></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== COURSE PAGE ==================== -->
+<div id="page-course" class="page">
+  <div class="course-page-layout">
+    <div class="course-hero-banner">
+      <div class="breadcrumb"><a onclick="navigate('dashboard')">لوحة التحكم</a> ← <a onclick="navigate('paths')">المسارات</a> ← Python للمبتدئين</div>
+      <h1>Python للمبتدئين 🐍</h1>
+      <p>ابدأ رحلتك في عالم البرمجة مع لغة Python — اللغة الأكثر شعبية وسهولة للمبتدئين</p>
+      <div class="course-meta-bar">
+        <span><i class="fas fa-play-circle"></i> 24 درس</span>
+        <span><i class="fas fa-clock"></i> 12 ساعة</span>
+        <span><i class="fas fa-users"></i> 380 طالب</span>
+        <span><i class="fas fa-star" style="color:gold;"></i> 4.9 (124 تقييم)</span>
+        <span><i class="fas fa-signal"></i> مبتدئ</span>
+      </div>
+    </div>
+    <div class="course-content-layout">
+      <div class="lessons-list">
+        <div class="section-title-sm"><i class="fas fa-list" style="color:var(--blue);"></i> قائمة الدروس</div>
+        <div class="lesson-item done" onclick="navigate('lesson')">
+          <div class="lesson-num">✓</div>
+          <div class="lesson-info"><div class="l-title">مقدمة في البرمجة</div><div class="l-dur"><i class="fas fa-clock"></i> 8 دقائق</div></div>
+          <span class="lesson-status done"><i class="fas fa-check-circle"></i> مكتمل</span>
+        </div>
+        <div class="lesson-item done" onclick="navigate('lesson')">
+          <div class="lesson-num">✓</div>
+          <div class="lesson-info"><div class="l-title">تثبيت Python والبدء</div><div class="l-dur"><i class="fas fa-clock"></i> 12 دقيقة</div></div>
+          <span class="lesson-status done"><i class="fas fa-check-circle"></i> مكتمل</span>
+        </div>
+        <div class="lesson-item active" onclick="navigate('lesson')">
+          <div class="lesson-num">3</div>
+          <div class="lesson-info"><div class="l-title">المتغيرات وأنواع البيانات</div><div class="l-dur"><i class="fas fa-clock"></i> 15 دقيقة</div></div>
+          <span class="lesson-status active"><i class="fas fa-play"></i> جارٍ</span>
+        </div>
+        <div class="lesson-item" onclick="navigate('lesson')"><div class="lesson-num">4</div><div class="lesson-info"><div class="l-title">العمليات الحسابية</div><div class="l-dur"><i class="fas fa-clock"></i> 10 دقائق</div></div></div>
+        <div class="lesson-item" onclick="navigate('lesson')"><div class="lesson-num">5</div><div class="lesson-info"><div class="l-title">الشروط if/else</div><div class="l-dur"><i class="fas fa-clock"></i> 18 دقيقة</div></div></div>
+        <div class="lesson-item" onclick="navigate('lesson')"><div class="lesson-num">6</div><div class="lesson-info"><div class="l-title">الحلقات for و while</div><div class="l-dur"><i class="fas fa-clock"></i> 20 دقيقة</div></div></div>
+        <div class="lesson-item" onclick="navigate('lesson')"><div class="lesson-num">7</div><div class="lesson-info"><div class="l-title">القوائم Lists</div><div class="l-dur"><i class="fas fa-clock"></i> 14 دقيقة</div></div></div>
+        <div class="lesson-item" onclick="navigate('lesson')"><div class="lesson-num">8</div><div class="lesson-info"><div class="l-title">الدوال Functions</div><div class="l-dur"><i class="fas fa-clock"></i> 22 دقيقة</div></div></div>
+      </div>
+      <div class="course-sidebar-card">
+        <div class="course-progress-ring">
+          <div class="progress-circle">
+            <svg viewBox="0 0 88 88" width="100" height="100">
+              <circle class="bg" cx="44" cy="44" r="40"/>
+              <circle class="fill" cx="44" cy="44" r="40"/>
+            </svg>
+            <div class="label">25%</div>
+          </div>
+          <p style="font-weight:700;color:var(--dark);font-size:0.95rem;">تقدمك في الدورة</p>
+          <p style="font-size:0.82rem;color:var(--gray);font-weight:600;">6 من 24 درس</p>
+        </div>
+        <button class="enroll-btn" onclick="navigate('lesson')">▶ واصل التعلم</button>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;justify-content:space-between;font-size:0.85rem;"><span style="color:var(--gray);font-weight:600;"><i class="fas fa-clock"></i> المدة الكلية</span><span style="font-weight:700;color:var(--dark);">12 ساعة</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:0.85rem;"><span style="color:var(--gray);font-weight:600;"><i class="fas fa-book"></i> عدد الدروس</span><span style="font-weight:700;color:var(--dark);">24 درس</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:0.85rem;"><span style="color:var(--gray);font-weight:600;"><i class="fas fa-certificate"></i> شهادة</span><span style="font-weight:700;color:#16A34A;">متضمنة ✓</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== LESSON PAGE ==================== -->
+<div id="page-lesson" class="page">
+  <div class="lesson-page">
+    <div class="lesson-layout">
+      <div class="lesson-main">
+        <div style="margin-bottom:20px;font-size:0.85rem;color:var(--gray);font-weight:600;">
+          <a onclick="navigate('course')" style="color:var(--blue);cursor:pointer;font-weight:700;">← Python للمبتدئين</a> • الدرس 3: المتغيرات وأنواع البيانات
+        </div>
+        <div class="lesson-video-wrap">
+          <div class="lesson-video" onclick="showToast('جاري تشغيل الدرس... 🎬','success')">
+            <i class="fas fa-play-circle" style="font-size:3rem;opacity:0.7;"></i>
+            <span>المتغيرات وأنواع البيانات في Python</span>
+          </div>
+        </div>
+        <div class="lesson-content">
+          <h2>📖 المتغيرات وأنواع البيانات</h2>
+          <p>المتغير هو كالصندوق الذي تخزن فيه المعلومات. في Python، يمكنك إنشاء متغير ببساطة بكتابة اسم المتغير يساوي القيمة التي تريد تخزينها.</p>
+          <p>هناك أنواع مختلفة من البيانات: الأرقام الصحيحة (int)، الأرقام العشرية (float)، النصوص (str)، والقيم المنطقية (bool).</p>
+          <div style="background:#1F2933;color:#60A5FA;padding:20px;border-radius:12px;font-family:monospace;font-size:0.9rem;line-height:1.8;direction:ltr;text-align:left;">
+            <span style="color:#6B7280;"># إنشاء متغيرات</span><br>
+            <span style="color:#F97316;">اسمي</span> = <span style="color:#FDBA74;">"أحمد"</span><br>
+            <span style="color:#F97316;">عمري</span> = <span style="color:#60A5FA;">12</span><br>
+            <span style="color:#F97316;">طولي</span> = <span style="color:#60A5FA;">1.55</span><br>
+            <span style="color:#F97316;">طالب</span> = <span style="color:#10B981;">True</span><br><br>
+            <span style="color:#6B7280;"># طباعة المتغيرات</span><br>
+            <span style="color:#8B5CF6;">print</span>(<span style="color:#FDBA74;">"مرحباً، اسمي"</span>, اسمي)
+          </div>
+        </div>
+        <div class="lesson-nav-btns">
+          <button class="btn-nav prev" onclick="showToast('الانتقال للدرس السابق...','')"><i class="fas fa-chevron-right"></i> الدرس السابق</button>
+          <button class="btn-nav next" onclick="showToast('تم إكمال الدرس! الانتقال للتالي... ✅','success')">الدرس التالي <i class="fas fa-chevron-left"></i></button>
+        </div>
+      </div>
+      <div class="lesson-sidebar">
+        <h4>محتوى الدورة</h4>
+        <div class="lesson-item done" style="padding:10px 0;border-bottom:1px solid var(--gray-light);cursor:pointer;"><div class="lesson-num" style="width:28px;height:28px;font-size:0.75rem;">✓</div><div class="lesson-info"><div class="l-title" style="font-size:0.82rem;">مقدمة في البرمجة</div></div></div>
+        <div class="lesson-item done" style="padding:10px 0;border-bottom:1px solid var(--gray-light);cursor:pointer;"><div class="lesson-num" style="width:28px;height:28px;font-size:0.75rem;">✓</div><div class="lesson-info"><div class="l-title" style="font-size:0.82rem;">تثبيت Python</div></div></div>
+        <div class="lesson-item active" style="padding:10px 0;border-bottom:1px solid var(--gray-light);cursor:pointer;border:none;background:var(--blue-soft);border-radius:8px;padding-right:8px;margin-bottom:4px;"><div class="lesson-num" style="width:28px;height:28px;font-size:0.75rem;background:var(--blue);color:white;">3</div><div class="lesson-info"><div class="l-title" style="font-size:0.82rem;">المتغيرات والبيانات</div></div></div>
+        <div class="lesson-item" style="padding:10px 0;border-bottom:1px solid var(--gray-light);cursor:pointer;"><div class="lesson-num" style="width:28px;height:28px;font-size:0.75rem;">4</div><div class="lesson-info"><div class="l-title" style="font-size:0.82rem;">العمليات الحسابية</div></div></div>
+        <div class="lesson-item" style="padding:10px 0;border-bottom:1px solid var(--gray-light);cursor:pointer;"><div class="lesson-num" style="width:28px;height:28px;font-size:0.75rem;">5</div><div class="lesson-info"><div class="l-title" style="font-size:0.82rem;">الشروط if/else</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== ROUTING =====
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // Init scroll animations for new page
+  setTimeout(initScrollAnimations, 100);
+  // Animate stats if going to home
+  if(page === 'home') setTimeout(animateStats, 600);
+}
+
+// ===== NAVBAR SCROLL =====
+window.addEventListener('scroll', () => {
+  const nb = document.getElementById('navbar');
+  nb.classList.toggle('scrolled', window.scrollY > 20);
+});
+
+// ===== MOBILE NAV =====
+function toggleMobileNav() {
+  document.getElementById('mobileNav').classList.toggle('open');
+}
+
+// ===== SCROLL ANIMATIONS =====
+function initScrollAnimations() {
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if(e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+}
+initScrollAnimations();
+
+// ===== STATS COUNTER =====
+function animateStats() {
+  document.querySelectorAll('[data-target]').forEach(el => {
+    const target = parseInt(el.dataset.target);
+    let current = 0;
+    const step = target / 60;
+    const timer = setInterval(() => {
+      current += step;
+      if(current >= target) { current = target; clearInterval(timer); }
+      el.textContent = '+' + Math.floor(current);
+    }, 20);
+  });
+}
+setTimeout(animateStats, 800);
+
+// ===== AUTH =====
+function handleLogin() {
+  const email = document.getElementById('login-email').value;
+  const pass = document.getElementById('login-pass').value;
+  if(!email || !pass) { showToast('يرجى ملء جميع الحقول ⚠️','error'); return; }
+  showToast('تم تسجيل الدخول بنجاح! أهلاً بك 👋','success');
+  setTimeout(() => navigate('dashboard'), 1200);
+}
+
+function handleRegister() {
+  const name = document.getElementById('reg-name').value;
+  const age = document.getElementById('reg-age').value;
+  const email = document.getElementById('reg-email').value;
+  const pass = document.getElementById('reg-pass').value;
+  if(!name || !age || !email || !pass) { showToast('يرجى ملء جميع الحقول ⚠️','error'); return; }
+  showToast('تم إنشاء حسابك بنجاح! مرحباً ' + name + ' 🎉','success');
+  setTimeout(() => navigate('dashboard'), 1400);
+}
+
+// ===== TOAST =====
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type + ' show';
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ===== CLOSE MOBILE NAV ON CLICK OUTSIDE =====
+document.addEventListener('click', (e) => {
+  const nav = document.getElementById('mobileNav');
+  const ham = document.getElementById('hamburger');
+  if(!nav.contains(e.target) && !ham.contains(e.target)) nav.classList.remove('open');
+});
+</script>
+</body>
+</html>
